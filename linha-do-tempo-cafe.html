@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Linha do tempo: integração do IoTEdu (Chimarrão) à CAFe</title>
+    <meta name="description" content="Linha do tempo das tentativas de integração do serviço IoTEdu (Chimarrão) à federação CAFe da RNP, de agosto de 2025 a novembro de 2026.">
+    <style>
+      :root {
+        --texto: #1a1a1a;
+        --suave: #555;
+        --filete: #d9d9d9;
+        --fundo: #fff;
+        --destaque: #0b5cad;
+        --alerta: #b3261e;
+        --ok: #1e7a3c;
+        --largura: 52rem;
+        --esp: 1rem;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--fundo);
+        color: var(--texto);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 1.0625rem;
+        line-height: 1.6;
+      }
+
+      header,
+      main,
+      footer {
+        max-width: var(--largura);
+        margin: 0 auto;
+        padding: 0 calc(var(--esp) * 1.25);
+      }
+
+      header {
+        padding-top: calc(var(--esp) * 3);
+        padding-bottom: calc(var(--esp) * 1.5);
+        border-bottom: 1px solid var(--filete);
+      }
+
+      .rotulo {
+        margin: 0 0 0.5rem;
+        color: var(--destaque);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0 0 0.75rem;
+        font-size: clamp(1.75rem, 5vw, 2.5rem);
+        line-height: 1.15;
+      }
+
+      .subtitulo {
+        margin: 0;
+        color: var(--suave);
+      }
+
+      h2 {
+        margin: calc(var(--esp) * 3) 0 0.25rem;
+        font-size: 1.375rem;
+      }
+
+      .h2-nota {
+        margin: 0 0 calc(var(--esp) * 1.5);
+        color: var(--suave);
+      }
+
+      /* Números de resumo */
+      .numeros {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+        gap: calc(var(--esp) * 1.5);
+        margin: calc(var(--esp) * 2) 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .numeros strong {
+        display: block;
+        font-size: clamp(2rem, 6vw, 2.75rem);
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .numeros span {
+        color: var(--suave);
+        font-size: 0.9375rem;
+      }
+
+      .numeros .vermelho strong {
+        color: var(--alerta);
+      }
+
+      /* Envolvidos */
+      .pessoas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+        gap: var(--esp) calc(var(--esp) * 2);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .pessoas li {
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--filete);
+      }
+
+      .pessoas b {
+        display: block;
+      }
+
+      .pessoas small {
+        display: block;
+        color: var(--destaque);
+        font-size: 0.875rem;
+        font-weight: 600;
+      }
+
+      .pessoas p {
+        margin: 0.25rem 0 0;
+        color: var(--suave);
+        font-size: 0.9375rem;
+      }
+
+      /* Linha do tempo */
+      .tempo {
+        position: relative;
+        margin: 0;
+        padding: 0 0 0 1.75rem;
+        list-style: none;
+      }
+
+      .tempo::before {
+        position: absolute;
+        top: 0.5rem;
+        bottom: 0.5rem;
+        left: 0.4375rem;
+        width: 2px;
+        background: var(--filete);
+        content: "";
+      }
+
+      .evento {
+        position: relative;
+        padding-bottom: calc(var(--esp) * 1.75);
+      }
+
+      .evento::before {
+        position: absolute;
+        top: 0.4rem;
+        left: -1.75rem;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid var(--destaque);
+        border-radius: 50%;
+        background: var(--fundo);
+        content: "";
+      }
+
+      .evento--ok::before {
+        border-color: var(--ok);
+        background: var(--ok);
+      }
+
+      .evento--silencio::before {
+        border-color: var(--alerta);
+        border-style: dashed;
+      }
+
+      .evento time {
+        display: block;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .evento p {
+        margin: 0.125rem 0 0;
+      }
+
+      .evento ul {
+        margin: 0.375rem 0 0;
+        padding-left: 1.25rem;
+        color: var(--suave);
+      }
+
+      .marca {
+        display: inline-block;
+        margin-top: 0.375rem;
+        font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .marca--silencio {
+        color: var(--alerta);
+      }
+
+      .marca--ok {
+        color: var(--ok);
+      }
+
+      .pausa {
+        margin: 0 0 calc(var(--esp) * 1.75);
+        color: var(--suave);
+        font-size: 0.9375rem;
+        font-style: italic;
+      }
+
+      /* Situação */
+      .situacao {
+        margin-top: calc(var(--esp) * 3);
+        padding: calc(var(--esp) * 1.25) 0 0 calc(var(--esp) * 1.25);
+        border-top: 1px solid var(--filete);
+        border-left: 3px solid var(--alerta);
+      }
+
+      .situacao h2 {
+        margin-top: 0;
+      }
+
+      .situacao ul {
+        padding-left: 1.25rem;
+      }
+
+      .situacao li + li {
+        margin-top: 0.5rem;
+      }
+
+      .falta {
+        font-weight: 700;
+      }
+
+      .legenda {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+        margin: 0 0 calc(var(--esp) * 1.5);
+        padding: 0;
+        color: var(--suave);
+        font-size: 0.875rem;
+        list-style: none;
+      }
+
+      .legenda li::before {
+        display: inline-block;
+        width: 0.75rem;
+        height: 0.75rem;
+        margin-right: 0.4rem;
+        border: 2px solid var(--destaque);
+        border-radius: 50%;
+        vertical-align: -0.05rem;
+        content: "";
+      }
+
+      .legenda .l-ok::before {
+        border-color: var(--ok);
+        background: var(--ok);
+      }
+
+      .legenda .l-silencio::before {
+        border-color: var(--alerta);
+        border-style: dashed;
+      }
+
+      footer {
+        margin-top: calc(var(--esp) * 3);
+        padding-top: var(--esp);
+        padding-bottom: calc(var(--esp) * 3);
+        border-top: 1px solid var(--filete);
+        color: var(--suave);
+        font-size: 0.875rem;
+      }
+
+      @media print {
+        h2 {
+          break-after: avoid;
+        }
+
+        .evento {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <p class="rotulo">GT IoTEdu · RNP</p>
+      <h1>Linha do tempo: integração do IoTEdu (Chimarrão) à CAFe</h1>
+      <p class="subtitulo">Tentativas de colocar o serviço <b>app-unipampa.iotedu.org</b> na federação CAFe, do primeiro contato com a RNP (agosto de 2025) até hoje, 3 de dezembro de 2026, quando o Chimarrão ainda não foi implantado na CAFe de produção.</p>
+      <ul class="numeros">
+        <li><strong>Mais de 15 meses</strong><span>desde o primeiro pedido de suporte à RNP</span></li>
+        <li><strong>2</strong><span>chamados abertos na central da RNP</span></li>
+        <li class="vermelho"><strong>71 dias</strong><span>com a documentação entregue e sem aprovação</span></li>
+        <li class="vermelho"><strong>5</strong><span>cobranças sem retorno desde 23/09/2026</span></li>
+      </ul>
+    </header>
+
+    <main>
+      <section aria-labelledby="t-envolvidos">
+        <h2 id="t-envolvidos">Envolvidos</h2>
+        <p class="h2-nota">Quem participou do processo, de cada lado.</p>
+        <ul class="pessoas">
+          <li><small>UNIPAMPA</small><b>Diego Kreutz</b><p>Coordenador do GT e contato administrativo.</p></li>
+          <li><small>UNIPAMPA</small><b>Emanuel Carricio Ferreira</b><p>Contato técnico; conduz o processo desde ago/2026.</p></li>
+          <li><small>UNIPAMPA</small><b>Matheus Ciocca</b><p>Conduziu a fase de testes até abr/2026.</p></li>
+          <li><small>UFPE / GIdLab</small><b>Jorge Soares</b><p>Deu o suporte técnico SAML e depois saiu do GIdLab.</p></li>
+          <li><small>RNP · P&amp;D</small><b>Fiterlinge Sousa</b><p>Cuidou do ambiente de testes (CAFe Expresso/GIdLab).</p></li>
+          <li><small>RNP · Central de atendimento</small><b>Matheus M. Cardoso e André Lira</b><p>Atenderam o chamado.</p></li>
+          <li><small>RNP</small><b>Laerte Belotto e Carlos Alberto de Jesus Júnior</b><p>Responsáveis por aprovar a entrada na CAFe.</p></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="t-fase1">
+        <h2 id="t-fase1">Fase 1: ambiente de testes</h2>
+        <p class="h2-nota">CAFe Expresso / GIdLab · ago/2025 a set/2026</p>
+        <ul class="legenda" aria-label="Legenda">
+          <li>Andamento</li>
+          <li class="l-ok">Avanço concreto</li>
+          <li class="l-silencio">Sem resposta</li>
+        </ul>
+        <ol class="tempo">
+          <li class="evento">
+            <time datetime="2025-08-21">21/08/2025</time>
+            <p>Diego pede à RNP suporte para integrar o IoTEdu ao CAFe Expresso. É o primeiro contato.</p>
+          </li>
+          <li class="evento">
+            <time datetime="2025-12">Dez/2025 a jan/2026</time>
+            <p>Reuniões e e-mails entre Ciocca, Emanuel, Jorge e Fiterlinge.</p>
+            <ul>
+              <li>O login SAML funcionava, mas só chegavam 8 atributos. O CPF não vinha.</li>
+              <li>O serviço de descoberta da RNP chegou a cair.</li>
+            </ul>
+          </li>
+          <li class="evento evento--silencio">
+            <time datetime="2026-04-08">08/04/2026</time>
+            <p>Ciocca pergunta a Fiterlinge como passar para a CAFe de produção.</p>
+            <span class="marca marca--silencio">Sem resposta</span>
+          </li>
+          <li class="pausa" aria-hidden="true">Quase 5 meses sem andamento.</li>
+          <li class="evento">
+            <time datetime="2026-08-25">25/08/2026</time>
+            <p>Fiterlinge retoma o assunto a pedido de Laerte Belotto. Informa que Jorge saiu do GIdLab e que o chamado antigo foi fechado.</p>
+          </li>
+          <li class="evento">
+            <time datetime="2026-08-31">31/08 a 09/09/2026</time>
+            <p>Emanuel pede o cadastro do novo serviço (app-unipampa.iotedu.org) e cobra três vezes. Em 09/09, Fiterlinge cadastra o serviço.</p>
+          </li>
+          <li class="evento evento--ok">
+            <time datetime="2026-09-14">14/09/2026</time>
+            <p>O login funciona no ambiente de testes. Fiterlinge orienta a abrir um chamado de produção na RNP.</p>
+            <span class="marca marca--ok">Testes concluídos</span>
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="t-fase2">
+        <h2 id="t-fase2">Fase 2: produção</h2>
+        <p class="h2-nota">Chamado RNP2026-170927 · set/2026 a nov/2026</p>
+        <ol class="tempo">
+          <li class="evento">
+            <time datetime="2026-09-14">14/09/2026</time>
+            <p>Emanuel abre o chamado.</p>
+          </li>
+          <li class="evento">
+            <time datetime="2026-09-15">15/09/2026</time>
+            <p>A RNP pede uma lista de documentos: metadados, contatos, descrição, política de privacidade, termos de uso, atributos e aceite da política. Avisa que a aprovação passa por um comitê que se reúne a cada 3 meses.</p>
+          </li>
+          <li class="evento">
+            <time datetime="2026-09-17">17/09/2026</time>
+            <p>A RNP esclarece que ser provedor de serviço não tem custo.</p>
+          </li>
+          <li class="evento">
+            <time datetime="2026-09-22">22/09/2026</time>
+            <p>A RNP fecha o chamado por falta de retorno. Emanuel responde no mesmo dia e o chamado é mantido.</p>
+          </li>
+          <li class="evento evento--ok">
+            <time datetime="2026-09-23">23/09/2026</time>
+            <p>Emanuel envia toda a documentação pedida.</p>
+            <span class="marca marca--ok">Documentação completa entregue</span>
+          </li>
+          <li class="evento evento--silencio">
+            <time datetime="2026-10-08">08/10 e 26/10/2026</time>
+            <p>Emanuel cobra.</p>
+            <span class="marca marca--silencio">Sem resposta</span>
+          </li>
+          <li class="evento">
+            <time datetime="2026-10-28">28/10/2026</time>
+            <p>Fiterlinge sugere cobrar de novo ou abrir outro chamado.</p>
+          </li>
+          <li class="evento evento--silencio">
+            <time datetime="2026-11-05">05/11/2026</time>
+            <p>Emanuel abre o chamado RNP2026-209821 cobrando o primeiro.</p>
+            <span class="marca marca--silencio">Sem resposta</span>
+          </li>
+          <li class="evento">
+            <time datetime="2026-11-10">10/11/2026</time>
+            <p>Fiterlinge diz que cobrou a equipe responsável. A RNP informa que o pedido está com Laerte Belotto para aprovação, mas que ele também não respondeu, e sugere falar direto com Laerte e Carlos.</p>
+          </li>
+          <li class="evento evento--silencio">
+            <time datetime="2026-11-16">16/11 e 19/11/2026</time>
+            <p>Emanuel cobra Laerte e Carlos por e-mail.</p>
+            <span class="marca marca--silencio">Sem resposta</span>
+          </li>
+          <li class="evento evento--silencio">
+            <time datetime="2026-12-03">03/12/2026 (hoje)</time>
+            <p>O Chimarrão ainda não foi implantado na CAFe de produção. Nenhuma resposta de Laerte ou Carlos até esta data.</p>
+            <span class="marca marca--silencio">Implantação pendente</span>
+          </li>
+        </ol>
+      </section>
+
+      <section class="situacao" aria-labelledby="t-situacao">
+        <h2 id="t-situacao">Situação em 03/12/2026</h2>
+        <ul>
+          <li>O serviço funciona no ambiente de testes desde set/2026.</li>
+          <li>A entrada na CAFe de produção não foi aprovada. A documentação foi entregue em 23/09 e está há mais de 2 meses (71 dias) parada, esperando Laerte Belotto e o comitê da CAFe.</li>
+          <li class="falta">O que falta: a resposta de Laerte e Carlos.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p>Fonte: documento “Linha do tempo: integração do IoTEdu à CAFe”, GT IoTEdu (UNIPAMPA). Datas conforme os registros de e-mail e de chamados.</p>
+    </footer>
+  </body>
+</html>
