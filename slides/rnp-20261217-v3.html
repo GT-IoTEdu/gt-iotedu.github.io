@@ -808,6 +808,11 @@ button:focus-visible {
   transition: opacity 0.3s ease;
 }
 
+.controles--canto {
+  left: auto;
+  transform: none;
+}
+
 body.ocioso .controles:not(:focus-within) {
   opacity: 0;
   pointer-events: none;
@@ -2312,10 +2317,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   /* ================= mapa das implantações (slide 7) ================= */
 
   const SITIOS = [
+    // [nome, longitude, latitude, altura do pino pela fase, folga extra do rótulo]
+    // A folga separa os rótulos dos três pinos vizinhos no RS.
     ["UNIPAMPA", -55.79, -29.78, 3.4],
     ["UFRGS", -51.22, -30.03, 2.4],
-    ["UFSM", -53.81, -29.68, 2.4],
-    ["UFFS", -52.62, -27.1, 1.3],
+    ["UFSM", -53.81, -29.68, 2.4, 2.2],
+    ["UFFS", -52.62, -27.1, 1.3, 3.5],
     ["UFSCar", -47.89, -22.01, 1.9],
     ["UFU", -48.27, -18.92, 1.3],
     ["CAIS-RNP", -47.06, -22.9, 0.5],
@@ -2325,11 +2332,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const g = new T.Group();
     const mapa = criarMapa(0.5);
     g.add(mapa.grupo);
-    const pinos = SITIOS.map(([nome, lon, lat, alt], i) => {
+    const pinos = SITIOS.map(([nome, lon, lat, alt, folga = 0], i) => {
       const p = pino(alt, i === 6 ? MC.cinza : MC.azul);
       p.position.copy(mapa.geo(lon, lat, 0.56));
       const r = legenda(nome, { altura: 0.58 });
-      r.position.copy(p.position).setY(0.56 + alt + 1.0);
+      r.position.copy(p.position).setY(0.56 + alt + 1.0 + folga);
       const pulso = aneis(1, COR.azul, 0.9)[0];
       pulso.position.copy(p.position).setY(0.6);
       g.add(p, r, pulso);
@@ -4030,6 +4037,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const btnVoltar = document.getElementById("btn-voltar");
   const btnAvancar = document.getElementById("btn-avancar");
   const btnTelaCheia = document.getElementById("btn-tela-cheia");
+  const controles = document.getElementById("controles");
   const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const formatos = new Map();
 
@@ -4055,9 +4063,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       bottom: `${oy + 32 * s}px`,
       fontSize: `${30 * s}px`,
     });
+    posicionarControles(ox, oy, s);
     document.dispatchEvent(
       new CustomEvent("iotedu:tamanho", { detail: { largura: LARG * s, altura: ALT * s } }),
     );
+  }
+
+  /* Com faixa livre abaixo do palco (celular em pé), a barra fica centrada nela;
+     sem faixa, encosta no número do slide, longe das legendas à esquerda. */
+  function posicionarControles(ox, oy, s) {
+    const naFaixa = oy >= 72;
+    controles.classList.toggle("controles--canto", !naFaixa);
+    controles.style.right = naFaixa ? "" : `${ox + 130 * s}px`;
+    controles.style.bottom = naFaixa ? "" : `${oy + 14 * s}px`;
   }
 
   /* ---------- contadores ---------- */
