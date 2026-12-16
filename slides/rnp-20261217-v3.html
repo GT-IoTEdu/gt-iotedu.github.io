@@ -1469,11 +1469,17 @@ body.ocioso .controles:not(:focus-within) {
 <p class="numero" id="numero" aria-live="polite"></p>
 
 <nav class="controles" id="controles" aria-label="Navegação da apresentação">
+  <button type="button" class="controles__botao" id="btn-primeiro" aria-label="Primeiro slide" title="Primeiro slide (Home)">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M17 5l-7 7 7 7M6 5v14"/></svg>
+  </button>
   <button type="button" class="controles__botao" id="btn-voltar" aria-label="Slide anterior" title="Slide anterior (←)">
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
   </button>
   <button type="button" class="controles__botao" id="btn-avancar" aria-label="Próximo slide" title="Próximo slide (→)">
     <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+  <button type="button" class="controles__botao" id="btn-ultimo" aria-label="Último slide" title="Último slide (End)">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 5l7 7-7 7M18 5v14"/></svg>
   </button>
   <button type="button" class="controles__botao" id="btn-tela-cheia" aria-label="Entrar em tela cheia" aria-pressed="false" title="Tela cheia (F)">
     <svg class="icone-abrir" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -1486,6 +1492,7 @@ body.ocioso .controles:not(:focus-within) {
 <dl class="ajuda" id="ajuda">
   <dt>→ espaço clique</dt><dd>avança</dd>
   <dt>← clique direito</dt><dd>volta</dd>
+  <dt>Home End</dt><dd>primeiro e último slide</dd>
   <dt>número + Enter</dt><dd>vai ao slide</dd>
   <dt>N</dt><dd>notas do apresentador</dd>
   <dt>F</dt><dd>tela cheia</dd>
@@ -4034,6 +4041,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const ajuda = document.getElementById("ajuda");
   const cortina = document.getElementById("cortina");
   const carregando = document.getElementById("carregando");
+  const btnPrimeiro = document.getElementById("btn-primeiro");
+  const btnUltimo = document.getElementById("btn-ultimo");
   const btnVoltar = document.getElementById("btn-voltar");
   const btnAvancar = document.getElementById("btn-avancar");
   const btnTelaCheia = document.getElementById("btn-tela-cheia");
@@ -4134,8 +4143,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     reiniciarAnimacoes(slide);
     slide.querySelectorAll("[data-contar]").forEach(contar);
     numero.textContent = String(atual + 1).padStart(2, "0");
+    btnPrimeiro.disabled = atual === 0;
     btnVoltar.disabled = atual === 0;
     btnAvancar.disabled = atual === slides.length - 1;
+    btnUltimo.disabled = atual === slides.length - 1;
     history.replaceState(null, "", `#${atual + 1}`);
     const nota = slide.querySelector(".notas-texto");
     notasFala.textContent = nota ? nota.textContent.trim() : "";
@@ -4181,6 +4192,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   function botoes() {
+    btnPrimeiro.addEventListener("click", () => irPara(0));
+    btnUltimo.addEventListener("click", () => irPara(slides.length - 1));
     btnVoltar.addEventListener("click", () => avancar(-1));
     btnAvancar.addEventListener("click", () => avancar(1));
     btnTelaCheia.addEventListener("click", telaCheia);
